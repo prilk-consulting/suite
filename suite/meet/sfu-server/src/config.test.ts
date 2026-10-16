@@ -65,6 +65,32 @@ describe('loadConfig', () => {
 		expect(config.runtime.bypassRateLimits).toBe(true);
 	});
 
+	it('keeps WebRTC media on UDP unless TCP fallback is enabled', () => {
+		const config = loadConfig(validEnv(), system);
+
+		expect(config.mediasoup.webRtcServer.enableTcp).toBe(false);
+		expect(config.mediasoup.webRtcTransport).toMatchObject({
+			enableTcp: false,
+			preferUdp: true,
+		});
+	});
+
+	it('offers TCP fallback while still preferring UDP when enabled', () => {
+		const config = loadConfig(validEnv({ WEBRTC_ENABLE_TCP: 'true' }), system);
+
+		expect(config.mediasoup.webRtcServer.enableTcp).toBe(true);
+		expect(config.mediasoup.webRtcTransport).toMatchObject({
+			enableTcp: true,
+			preferUdp: true,
+		});
+	});
+
+	it('rejects an invalid TCP fallback flag', () => {
+		expect(() =>
+			loadConfig(validEnv({ WEBRTC_ENABLE_TCP: 'yes' }), system),
+		).toThrow('WEBRTC_ENABLE_TCP must be true or false');
+	});
+
 	it('loads optional STT configuration', () => {
 		const config = loadConfig(
 			validEnv({

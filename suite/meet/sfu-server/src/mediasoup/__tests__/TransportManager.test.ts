@@ -16,10 +16,36 @@ function makeTransport(id: string) {
 
 const options = {
 	enableTcp: true,
+	preferUdp: true,
 	initialAvailableOutgoingBitrate: 1_000_000,
 };
 
 describe('TransportManager', () => {
+	it('asks for UDP-preferred transports with TCP only as a fallback', async () => {
+		const manager = new TransportManager();
+		const router = {
+			createWebRtcTransport: vi.fn().mockResolvedValue(makeTransport('send-1')),
+		};
+		const webRtcServer = {};
+
+		await manager.createWebRtcTransport(
+			'room-1',
+			'peer-1',
+			router as never,
+			webRtcServer as never,
+			'send',
+			options,
+		);
+
+		expect(router.createWebRtcTransport).toHaveBeenCalledWith({
+			webRtcServer,
+			enableUdp: true,
+			enableTcp: true,
+			preferUdp: true,
+			initialAvailableOutgoingBitrate: 1_000_000,
+		});
+	});
+
 	it('shares one transport across concurrent receive creation requests', async () => {
 		const manager = new TransportManager();
 		const transport = makeTransport('recv-1');

@@ -91,7 +91,9 @@ export class TransportManager {
 
 		const transport = await router.createWebRtcTransport({
 			webRtcServer,
+			enableUdp: true,
 			enableTcp: options.enableTcp,
+			preferUdp: options.preferUdp,
 			initialAvailableOutgoingBitrate: options.initialAvailableOutgoingBitrate,
 		});
 		if ((this.transportGenerations.get(key) ?? 0) !== generation) {

@@ -514,6 +514,7 @@ interface RouterConfig {
 
 export interface WebRTCTransportOptions {
 	enableTcp: boolean;
+	preferUdp: boolean;
 	initialAvailableOutgoingBitrate: number;
 }
 
@@ -521,6 +522,8 @@ export interface WebRTCServerOptions {
 	listenIp: string;
 	announcedAddress: string;
 	basePort: number;
+	/** Also accept ICE over TCP on each worker port, for clients whose network blocks UDP. */
+	enableTcp: boolean;
 }
 
 // JWT types

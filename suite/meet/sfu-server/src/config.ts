@@ -258,6 +258,7 @@ export function loadConfig(
 			: (system.localIpv4 ?? listenIp));
 
 	const basePort = integer(env, 'WEBRTC_SERVER_PORT', 40_000, issues, 1, 65535);
+	const enableTcp = boolean(env, 'WEBRTC_ENABLE_TCP', issues);
 	const numWorkers = integer(
 		env,
 		'MEDIASOUP_NUM_WORKERS',
@@ -297,6 +298,7 @@ export function loadConfig(
 		listenIp,
 		announcedAddress,
 		basePort,
+		enableTcp,
 	};
 	const worker: WorkerSettings = {
 		logLevel: workerLogLevel,
@@ -318,7 +320,8 @@ export function loadConfig(
 		rtcMaxPort: basePort + numWorkers + 1000,
 	};
 	const webRtcTransport: WebRTCTransportOptions = {
-		enableTcp: false,
+		enableTcp,
+		preferUdp: true,
 		initialAvailableOutgoingBitrate: 2_500_000,
 	};
 

@@ -48,23 +48,26 @@ export class WorkerManager {
 					});
 			});
 
+			const port = webRtcServerOptions.basePort + i;
+			const protocols: ('udp' | 'tcp')[] = webRtcServerOptions.enableTcp
+				? ['udp', 'tcp']
+				: ['udp'];
 			const webRtcServer = await worker.createWebRtcServer({
-				listenInfos: [
-					{
-						protocol: 'udp',
-						ip: webRtcServerOptions.listenIp,
-						announcedAddress: webRtcServerOptions.announcedAddress,
-						port: webRtcServerOptions.basePort + i,
-					},
-				],
+				listenInfos: protocols.map((protocol) => ({
+					protocol,
+					ip: webRtcServerOptions.listenIp,
+					announcedAddress: webRtcServerOptions.announcedAddress,
+					port,
+				})),
 			});
 
 			this.workers.push({ id: i + 1, worker, webRtcServer });
 			loggers.workerManager.info(
-				'Created worker %d/%d with WebRtcServer on UDP port %d',
+				'Created worker %d/%d with WebRtcServer on %s port %d',
 				i + 1,
 				numWorkers,
-				webRtcServerOptions.basePort + i,
+				protocols.map((protocol) => protocol.toUpperCase()).join('+'),
+				port,
 			);
 		}
 

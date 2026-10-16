@@ -133,6 +133,7 @@ Set the required values in `.env`:
 | `WEBRTC_ANNOUNCED_IP` | Required in production; server's public IP (find: `curl -4 ifconfig.me`) | `203.0.113.10` |
 | `WEBRTC_SERVER_PORT` | First UDP port for WebRTC media | `40000` |
 | `MEDIASOUP_NUM_WORKERS` | Number of mediasoup workers; media uses one UDP port per worker | `4` |
+| `WEBRTC_ENABLE_TCP` | Also accept WebRTC media over TCP on the same ports, for participants whose network blocks UDP; clients still prefer UDP | `false` |
 | `SOCKET_PING_TIMEOUT` | Socket.IO timeout in milliseconds | `60000` |
 | `SOCKET_PING_INTERVAL` | Socket.IO ping interval in milliseconds | `25000` |
 | `DOMAIN` | Domain pointing to this server | `sfu.example.com` |
@@ -204,6 +205,7 @@ volume is retained for backup or deliberate cleanup.
 | 80 | TCP | HTTP / ACME challenges |
 | 443 | TCP | HTTPS |
 | 40000 to 40000 + workers - 1 | UDP | WebRTC media, one fixed UDP port per mediasoup worker |
+| 40000 to 40000 + workers - 1 | TCP | WebRTC media fallback, only when `WEBRTC_ENABLE_TCP=true` |
 
 ### Observability
 
